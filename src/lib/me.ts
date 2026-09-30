@@ -1,0 +1,15 @@
+import { getUser } from "./auth/session";
+import { balanceFor, syncPlanState } from "./credits/ledger";
+import { PLANS } from "./plans";
+
+export async function getMe() {
+  const u = await getUser();
+  if (!u) return null;
+  const { planId, periodEnd } = await syncPlanState(u.id);
+  return {
+    id: u.id, email: u.email, name: u.name, myOffer: u.myOffer, senderName: u.senderName,
+    isAdmin: u.isAdmin, founding: u.founding,
+    plan: PLANS[planId], planPeriodEnd: periodEnd,
+    daysLeft: periodEnd ? Math.max(0, Math.ceil((periodEnd.getTime() - Date.now()) / 864e5)) : null, credits: await balanceFor(u.id),
+  };
+}
