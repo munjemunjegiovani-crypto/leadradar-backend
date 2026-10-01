@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { getDb, schema, type DB, type Tx } from "../db/client";
 import { PLANS, type PlanId } from "../plans";
@@ -102,4 +103,23 @@ export async function hasSpent(userId: string, key: string): Promise<boolean> {
   const [r] = await db.select({ id: creditLedger.id }).from(creditLedger)
     .where(and(eq(creditLedger.userId, userId), eq(creditLedger.idempotencyKey, key)));
   return !!r;
+}
+
+/**
+ * Admin credit change. Goes through the same ledger as everything else (append-only, own idempotency key),
+ * so it shows up in the user's history. A deduction can never push the balance below zero.
+ */
+export async function adminAdjustCredits(
+  input: { userId: string; amount: number; adminId: string },
+): Promise<{ ok: true; balance: number } | { ok: false; reason: "insufficient" | "invalid" }> {
+  if (!Number.isInteger(input.amount) || input.amount === 0) return { ok: false, reason: "invalid" };
+  const key = `admin:${randomUUID()}`;
+  if (input.amount > 0) {
+    const db = await getDb();
+    await grantCredits(db, { userId: input.userId, amount: input.amount, reason: "admin_grant", key, refType: "admin", refId: input.adminId });
+  } else {
+    const r = await spendCredits({ userId: input.userId, amount: -input.amount, reason: "admin_deduct", key, refType: "admin", refId: input.adminId });
+    if (!r.ok) return { ok: false, reason: "insufficient" };
+  }
+  return { ok: true, balance: await balanceFor(input.userId) };
 }

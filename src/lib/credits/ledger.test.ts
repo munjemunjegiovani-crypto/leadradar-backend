@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { getDb, schema } from "../db/client";
-import { balanceFor, grantCredits, spendCredits, syncPlanState } from "./ledger";
+import { adminAdjustCredits, balanceFor, grantCredits, spendCredits, syncPlanState } from "./ledger";
 import { createOrder, fulfillOrder, quote } from "../billing/orders";
 import { eq } from "drizzle-orm";
 
@@ -93,5 +93,16 @@ describe("orders", () => {
     const q = (await quote(u, { kind: "pack", packId: "pack50" }, "XAF"))!;
     expect(q.amount % 50).toBe(0);
     expect(q.amount).toBeGreaterThanOrEqual(5 * 600);
+  });
+});
+
+describe("admin credit adjustments", () => {
+  it("adds and removes credits through the ledger and never goes below zero", async () => {
+    const u = await newUser("admin-adj@test.dev");
+    expect(await adminAdjustCredits({ userId: u.id, amount: 10, adminId: "a1" })).toEqual({ ok: true, balance: 10 });
+    expect(await adminAdjustCredits({ userId: u.id, amount: -4, adminId: "a1" })).toEqual({ ok: true, balance: 6 });
+    expect(await adminAdjustCredits({ userId: u.id, amount: -7, adminId: "a1" })).toEqual({ ok: false, reason: "insufficient" });
+    expect(await adminAdjustCredits({ userId: u.id, amount: 0, adminId: "a1" })).toEqual({ ok: false, reason: "invalid" });
+    expect(await balanceFor(u.id)).toBe(6);
   });
 });

@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db/client";
 import { fail, json, sameOrigin } from "@/lib/http";
 import { ipLimited } from "@/lib/rate-limit-ip";
+import { removeBusiness } from "@/lib/removal";
 
 const body = z.object({
   businessName: z.string().trim().min(2).max(120),
@@ -22,13 +23,12 @@ export async function POST(req: Request) {
   const db = await getDb();
   const b = schema.businesses;
   const domain = p.data.email.split("@")[1];
-  const matches = await db.select({ id: b.id, placeId: b.providerPlaceId }).from(b).where(sql`
+  const matches = await db.select({ id: b.id }).from(b).where(sql`
     lower(${b.name}) = ${p.data.businessName.toLowerCase()}
     and (lower(${b.email}) = ${p.data.email}
       or regexp_replace(lower(coalesce(${b.website}, '')), '^https?://(www\\.)?([^/]+).*$', '\\2') = ${domain})`);
   for (const m of matches) {
-    await db.insert(schema.removedBusinesses).values({ providerPlaceId: m.placeId, reason: `verified request from ${p.data.email}` }).onConflictDoNothing();
-    await db.execute(sql`update businesses set email = null, phone = null, socials = null, lead_score = 0 where id = ${m.id}`);
+    await removeBusiness(m.id, `verified request from ${p.data.email}`);
   }
   await db.insert(schema.removalRequests).values({ businessName: p.data.businessName, email: p.data.email, autoRemoved: matches.length });
   return json({ ok: true, removed: matches.length > 0 });
