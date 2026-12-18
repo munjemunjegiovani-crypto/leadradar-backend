@@ -26,6 +26,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     user: {
       id: u.id, email: u.email, name: u.name, planId: u.planId, planPeriodEnd: u.planPeriodEnd, planInterval: u.planInterval,
       frozen: u.frozen, founding: u.founding, createdAt: u.createdAt, myOffer: u.myOffer, isAdmin: isAdminEmail(u.email),
+      emailVerifiedAt: u.emailVerifiedAt,
       credits: await balanceFor(id),
     },
     ledger, orders: userOrders,

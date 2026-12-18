@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db/client";
-import { fail, isResponse, json, rateLimited, recordUsage, requireUser, sameOrigin, usageCount } from "@/lib/http";
+import { fail, isResponse, json, rateLimited, recordUsage, requireVerifiedUser, sameOrigin, usageCount } from "@/lib/http";
 import { generateMessage } from "@/lib/ai/message";
 import { syncPlanState } from "@/lib/credits/ledger";
 import { PLANS } from "@/lib/plans";
@@ -16,7 +16,7 @@ const body = z.object({
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail("Bad origin", 403);
-  const user = await requireUser();
+  const user = await requireVerifiedUser();
   if (isResponse(user)) return user;
   const p = body.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail("Invalid input");

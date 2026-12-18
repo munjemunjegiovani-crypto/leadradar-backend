@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const rows = await db
     .select({
       id: users.id, email: users.email, name: users.name, planId: users.planId, planPeriodEnd: users.planPeriodEnd,
-      frozen: users.frozen, founding: users.founding, createdAt: users.createdAt,
+      frozen: users.frozen, founding: users.founding, createdAt: users.createdAt, emailVerifiedAt: users.emailVerifiedAt,
       credits: sql<number>`(select coalesce(sum(cl.delta), 0)::int from credit_ledger cl where cl.user_id = "users"."id")`,
     })
     .from(users).where(where).orderBy(desc(users.createdAt)).limit(PAGE_SIZE + 1).offset((page - 1) * PAGE_SIZE);

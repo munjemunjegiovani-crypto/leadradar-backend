@@ -3,6 +3,7 @@ import { getUser, type SessionUser } from "./auth/session";
 import { getDb, schema } from "./db/client";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { appUrl, frontendOrigins } from "./app-url";
+import { emailChecksOn } from "./email";
 
 export const json = (data: unknown, status = 200) => NextResponse.json(data, { status });
 export const fail = (message: string, status = 400, extra: object = {}) =>
@@ -11,6 +12,13 @@ export const fail = (message: string, status = 400, extra: object = {}) =>
 export async function requireUser(): Promise<SessionUser | NextResponse> {
   const u = await getUser();
   return u ?? fail("Please sign in", 401);
+}
+/** Signed in AND email confirmed. Used for actions that cost money (searches, unlocks, AI, payments). */
+export async function requireVerifiedUser(): Promise<SessionUser | NextResponse> {
+  const u = await getUser();
+  if (!u) return fail("Please sign in", 401);
+  if (!u.emailVerifiedAt && emailChecksOn()) return fail("Please confirm your email first. We sent you a link; you can ask for a new one at the top of the page.", 403, { code: "email_unverified" });
+  return u;
 }
 export const isResponse = (v: unknown): v is NextResponse => v instanceof NextResponse;
 

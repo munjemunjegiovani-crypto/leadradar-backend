@@ -1,4 +1,4 @@
-import { fail, isResponse, requireUser } from "@/lib/http";
+import { fail, isResponse, requireVerifiedUser } from "@/lib/http";
 import { getSavedLeads } from "@/lib/saved";
 import { syncPlanState } from "@/lib/credits/ledger";
 import { PLANS } from "@/lib/plans";
@@ -11,7 +11,7 @@ const cell = (v: unknown) => {
 };
 
 export async function GET() {
-  const user = await requireUser();
+  const user = await requireVerifiedUser();
   if (isResponse(user)) return user;
   const { planId } = await syncPlanState(user.id);
   if (!PLANS[planId].csvExport) return fail("CSV export is available on paid plans.", 402);

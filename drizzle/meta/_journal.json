@@ -8,6 +8,20 @@
       "when": 1790630114397,
       "tag": "0000_damp_leech",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797630950353,
+      "tag": "0001_auth_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797632022128,
+      "tag": "0002_signup_source",
+      "breakpoints": true
     }
   ]
 }

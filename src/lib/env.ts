@@ -20,7 +20,16 @@ const schema = z.object({
   FLUTTERWAVE_WEBHOOK_HASH: z.string().optional(),
   XAF_PER_USD: z.coerce.number().default(600),
   ADMIN_EMAILS: z.string().default(""),
-  SCRAPER_DAILY_RECORD_CAP: z.coerce.number().default(2000),
+  // What you put into the business, in FCFA. The admin page shows revenue against it.
+  INVESTMENT_XAF: z.coerce.number().default(50000),
+  SCRAPER_DAILY_RECORD_CAP: z.coerce.number().default(200),
+  // Email (verification and password reset). Any SMTP account works, e.g. a Gmail with an app password,
+  // Brevo or Resend. Without SMTP_HOST, emails are not sent: locally the link is shown on screen instead.
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().default(465),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  EMAIL_FROM: z.string().optional(),
   // Dev only: lets you test checkout without Flutterwave keys. Ignored in production.
   ENABLE_DEV_PAYMENTS: z.string().optional(),
 });

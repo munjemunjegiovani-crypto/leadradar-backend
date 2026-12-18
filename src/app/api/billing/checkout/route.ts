@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fail, isResponse, json, requireUser, sameOrigin } from "@/lib/http";
+import { fail, isResponse, json, requireVerifiedUser, sameOrigin } from "@/lib/http";
 import { createOrder, quote } from "@/lib/billing/orders";
 import { createPaymentLink, flutterwaveConfigured } from "@/lib/billing/flutterwave";
 import { env, isProd } from "@/lib/env";
@@ -12,7 +12,7 @@ const body = z.discriminatedUnion("kind", [
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail("Bad origin", 403);
-  const user = await requireUser();
+  const user = await requireVerifiedUser();
   if (isResponse(user)) return user;
   const p = body.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail("Invalid input");

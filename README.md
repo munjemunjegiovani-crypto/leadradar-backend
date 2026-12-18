@@ -28,12 +28,16 @@ Locally, copy `.env.example` to `.env.local`.
 | `ADMIN_EMAILS` | Recommended | Emails that get admin rights when they sign up |
 | `LEAD_PROVIDER` | Optional | `mock` (fake data, default) or `outscraper` |
 | `OUTSCRAPER_API_KEY` | For real leads | From your Outscraper account |
-| `SCRAPER_DAILY_RECORD_CAP` | Optional | Max records scraped per day across all users (protects your wallet). Default 2000 |
+| `SCRAPER_DAILY_RECORD_CAP` | Optional | Max records scraped per day across all users (protects your wallet). Default 200 |
 | `ANTHROPIC_API_KEY` | For AI messages | Without it, a simple template message is used instead |
 | `FLUTTERWAVE_SECRET_KEY` | For payments | Flutterwave secret key |
 | `FLUTTERWAVE_WEBHOOK_HASH` | For payments | A secret you choose; set the same value in Flutterwave's webhook settings |
 | `XAF_PER_USD` | Optional | Exchange rate used for XAF prices. Default 600. Update it now and then |
 | `APP_URL` | Optional | This backend's own address (detected automatically on Vercel) |
+| `SMTP_HOST` | For emails | Mail server for confirmation and password-reset emails, e.g. `smtp.gmail.com` (Gmail with an app password) or `smtp-relay.brevo.com`. Without it no emails are sent; locally the link is shown on screen instead |
+| `SMTP_PORT` | Optional | Default 465 (secure). Use 587 if your provider says so |
+| `SMTP_USER` / `SMTP_PASS` | For emails | Login for the mail server (for Gmail: the address and a 16-letter app password) |
+| `EMAIL_FROM` | Optional | Sender shown to users, e.g. `LeadRadar <hello@yourdomain.com>`. Defaults to `SMTP_USER` |
 | `ENABLE_DEV_PAYMENTS` | Local only | `true` lets you fake-buy plans while testing. **Ignored in production** |
 
 A wrong value never crashes the site silently: open `https://YOUR-BACKEND/api/health` (see section 6).

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { after } from "next/server";
-import { fail, isResponse, json, rateLimited, requireUser, sameOrigin } from "@/lib/http";
+import { fail, isResponse, json, rateLimited, requireVerifiedUser, sameOrigin } from "@/lib/http";
 import { startSearch, runSearch } from "@/lib/search";
 import { syncPlanState } from "@/lib/credits/ledger";
 
@@ -13,7 +13,7 @@ const body = z.object({
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail("Bad origin", 403);
-  const user = await requireUser();
+  const user = await requireVerifiedUser();
   if (isResponse(user)) return user;
   const p = body.safeParse(await req.json().catch(() => null));
   if (!p.success) return fail("Enter a business type (e.g. restaurants) and a location (e.g. Toronto, Canada).");

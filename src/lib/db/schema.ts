@@ -3,6 +3,8 @@ import {
   numeric, primaryKey, uuid, index, bigserial,
 } from "drizzle-orm/pg-core";
 
+export interface SignupSource { source?: string; medium?: string; campaign?: string; content?: string; fbclid?: boolean }
+
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: text("email").notNull().unique(),
@@ -16,6 +18,9 @@ export const users = pgTable("users", {
   isAdmin: boolean("is_admin").notNull().default(false),
   frozen: boolean("frozen").notNull().default(false),
   founding: boolean("founding").notNull().default(false),
+  emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
+  // Where the person came from when they signed up (e.g. a Meta ad), from the link's utm_* tags.
+  signupSource: jsonb("signup_source").$type<SignupSource>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -24,6 +29,17 @@ export const sessions = pgTable("sessions", {
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
+
+/** One-time links sent by email (verify email, reset password). Only a hash of the token is stored. */
+export const authTokens = pgTable("auth_tokens", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("auth_tokens_user_idx").on(t.userId, t.kind)]);
 
 export const creditLedger = pgTable("credit_ledger", {
   id: uuid("id").primaryKey().defaultRandom(),

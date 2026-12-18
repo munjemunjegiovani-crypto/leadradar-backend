@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { fail, isResponse, json, rateLimited, requireUser, sameOrigin } from "@/lib/http";
+import { fail, isResponse, json, rateLimited, requireVerifiedUser, sameOrigin } from "@/lib/http";
 import { revealContacts } from "@/lib/reveal";
 import { balanceFor } from "@/lib/credits/ledger";
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   if (!sameOrigin(req)) return fail("Bad origin", 403);
-  const user = await requireUser();
+  const user = await requireVerifiedUser();
   if (isResponse(user)) return user;
   const { id } = await ctx.params;
   if (!z.string().uuid().safeParse(id).success) return fail("Not found", 404);

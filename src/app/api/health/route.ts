@@ -16,6 +16,7 @@ export async function GET() {
     databaseUrlLooksValid: /^postgres(ql)?:\/\/[^:]+:[^@]+@[^/]+\//.test(url.trim()),
     databaseUrlHasChannelBinding: /channel_binding/.test(url),
     frontendUrlSet: frontendOrigins().length > 0,
+    emailConfigured: !!process.env.SMTP_HOST,
   };
 
   try {

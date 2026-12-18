@@ -15,7 +15,7 @@ export interface Plan {
 }
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: "free", name: "Free", monthlyUsd: 0, annualUsd: 0, credits: 15, searchesPerDay: 3, resultsPerSearch: 20, aiMessagesPerMonth: 5, audit: false, csvExport: false, seats: 1 },
+  free: { id: "free", name: "Free", monthlyUsd: 0, annualUsd: 0, credits: 15, searchesPerDay: 1, resultsPerSearch: 20, aiMessagesPerMonth: 5, audit: false, csvExport: false, seats: 1 },
   starter: { id: "starter", name: "Starter", monthlyUsd: 9, annualUsd: 90, credits: 150, searchesPerDay: 20, resultsPerSearch: 50, aiMessagesPerMonth: 50, audit: false, csvExport: true, seats: 1 },
   pro: { id: "pro", name: "Pro", monthlyUsd: 24, annualUsd: 240, credits: 500, searchesPerDay: 60, resultsPerSearch: 100, aiMessagesPerMonth: 200, audit: true, csvExport: true, seats: 1 },
   agency: { id: "agency", name: "Agency", monthlyUsd: 59, annualUsd: 590, credits: 1500, searchesPerDay: 150, resultsPerSearch: 200, aiMessagesPerMonth: 1000, audit: true, csvExport: true, seats: 3 },
